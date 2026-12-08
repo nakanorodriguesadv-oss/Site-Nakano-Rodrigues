@@ -320,7 +320,28 @@
   });
 
   /* ---------- triagem "Qual é o seu caso?" → WhatsApp do escritório ---------- */
-  var WHATSAPP = '559186310721';               /* WhatsApp do Vitor, passado pelo Leandro em 24/11 (como aparece no WhatsApp, sem o 9) */
+  var WHATSAPP = '559186310721';               /* WhatsApp do Vitor (como aparece no WhatsApp, sem o 9) */
+  /* José: (91) 98551-0798, também sem o 9 → 559185510798 */
+
+  /* links marcados com data-escolher abrem o quadro "Com quem você quer falar?" */
+  var escolha = document.getElementById('zapEscolha');
+  if (escolha && escolha.showModal) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-escolher]');
+      if (!a) return;
+      e.preventDefault();
+      var q = a.href.indexOf('?');
+      var texto = q > -1 ? a.href.slice(q) : '';
+      escolha.querySelectorAll('.ze-op').forEach(function (op) {
+        op.href = 'https://wa.me/' + op.getAttribute('data-num') + texto;
+      });
+      escolha.showModal();
+    });
+    escolha.addEventListener('click', function (e) {
+      if (e.target === escolha || e.target.closest('.ze-op')) escolha.close();
+    });
+    document.getElementById('zapEscolhaFecha').addEventListener('click', function () { escolha.close(); });
+  }
   var EMAIL = 'nakanorodriguesadv@gmail.com';   /* alternativa para quem prefere e-mail */
   var tri = document.getElementById('triagem');
 
@@ -348,7 +369,8 @@
   var b2 = document.getElementById('tri2');
   var relato = document.getElementById('triRelato');
   var nome = document.getElementById('triNome');
-  var zap = document.getElementById('triZap');
+  var zaps = tri.querySelectorAll('.tri-zap');
+  var zapEscolhido = zaps[0];
   var zapDeNovo = document.getElementById('triZapDeNovo');
   var enviar = document.getElementById('triEnviar');
   var resumo = document.getElementById('triResumo');
@@ -390,7 +412,7 @@
       b('Nome:') + ' ' + nome.value.trim()
     ].join('\n');
   }
-  function linkZap() { return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensagem(true)); }
+  function linkZap(a) { return 'https://wa.me/' + (a || zapEscolhido).getAttribute('data-num') + '?text=' + encodeURIComponent(mensagem(true)); }
   function linkEmail() {
     return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Consulta pelo site: ' + (marcado('assunto') || 'Ainda não sei')) +
       '&body=' + encodeURIComponent(mensagem(false));
@@ -399,8 +421,11 @@
     b1.disabled = !marcado('assunto');
     b2.disabled = relato.value.trim().length < 10;
     var ok = nome.value.trim().length >= 2;
-    [zap, enviar].forEach(function (a) { a.setAttribute('aria-disabled', ok ? 'false' : 'true'); });
-    zap.href = ok ? linkZap() : 'https://wa.me/' + WHATSAPP;
+    zaps.forEach(function (a) {
+      a.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      a.href = ok ? linkZap(a) : 'https://wa.me/' + a.getAttribute('data-num');
+    });
+    enviar.setAttribute('aria-disabled', ok ? 'false' : 'true');
     zapDeNovo.href = linkZap();
     enviar.href = ok ? linkEmail() : 'mailto:' + EMAIL;
     resumo.textContent = marcado('assunto') ? 'Assunto: ' + assuntoTexto() + (marcado('prazo') ? ' · Prazo correndo: ' + marcado('prazo') : '') : '';
@@ -419,7 +444,7 @@
     msgEl.textContent = mensagem(false);
     fimTexto.textContent = viaEmail
       ? 'O seu aplicativo de e-mail abriu com a mensagem preenchida. É só conferir e enviar. Se não abriu, copie a mensagem e mande para ' + EMAIL + '.'
-      : 'O WhatsApp abriu com a sua mensagem preenchida. É só conferir e tocar em enviar. Se não abriu, copie a mensagem e mande para (91) 98631-0721.';
+      : 'O WhatsApp abriu com a sua mensagem preenchida. É só conferir e tocar em enviar. Se não abriu, copie a mensagem e mande para ' + zapEscolhido.getAttribute('data-fone') + '.';
     zapDeNovo.hidden = viaEmail;
     setTimeout(function () { irPara(4); }, 250);
   }
@@ -440,10 +465,14 @@
   document.getElementById('triTirarTema').addEventListener('click', function () {
     tema = ''; caixaTema.hidden = true; atualizar();
   });
-  zap.addEventListener('click', function (e) {
-    if (zap.getAttribute('aria-disabled') === 'true') { e.preventDefault(); nome.focus(); return; }
-    zap.href = linkZap();
-    concluir(false);
+  zaps.forEach(function (zap) {
+    zap.addEventListener('click', function (e) {
+      if (zap.getAttribute('aria-disabled') === 'true') { e.preventDefault(); nome.focus(); return; }
+      zapEscolhido = zap;
+      zap.href = linkZap();
+      zapDeNovo.href = linkZap();
+      concluir(false);
+    });
   });
   enviar.addEventListener('click', function (e) {
     if (enviar.getAttribute('aria-disabled') === 'true') { e.preventDefault(); nome.focus(); return; }
@@ -452,7 +481,7 @@
   });
   document.getElementById('triCopiar').addEventListener('click', function () {
     var btn = this;
-    var texto = (porEmail ? 'Para: ' + EMAIL : 'WhatsApp: (91) 98631-0721') + '\n\n' + mensagem(false);
+    var texto = (porEmail ? 'Para: ' + EMAIL : 'WhatsApp: ' + zapEscolhido.getAttribute('data-fone')) + '\n\n' + mensagem(false);
     var feito = function () { btn.textContent = 'Mensagem copiada'; setTimeout(function () { btn.textContent = 'Copiar mensagem'; }, 2200); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(feito, function () {});

@@ -689,3 +689,25 @@ html.suave{scroll-behavior:auto}
   .abre-nr{grid-column:1;order:-1;justify-self:start;width:min(42%,190px);margin:4px 0 34px}
 }
 .socio .socio-forma p + p{margin-top:6px}
+
+/* ---------- v7 · WhatsApp dos dois sócios ---------- */
+.contato-zap{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.contato-zap + .contato-zap{margin-top:8px}
+.contato-quem{font-size:14px;color:var(--grafite)}
+.socio .socio-zap{margin-top:18px}
+.socio-zap svg{width:18px;height:18px}
+.tri-acoes-zap{flex-wrap:wrap;gap:12px}
+.tri-acoes-zap .btn-zap{flex:1 1 0;justify-content:center;padding:0 16px;white-space:nowrap}
+.tri-acoes-zap .btn-volta{flex-basis:100%;order:3;margin:4px 0 0;align-self:flex-start}
+.contato-zap{align-items:center}
+.zap-escolha{width:min(360px,calc(100vw - 32px));padding:28px 24px 20px;border:0;border-top:3px solid var(--dourado);background:var(--branco);color:var(--preto);box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.zap-escolha::backdrop{background:rgba(18,22,25,.55)}
+.ze-t{margin-bottom:18px;font:500 22px/1.25 var(--serif)}
+.ze-op{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--areia);text-decoration:none;transition:border-color .25s,background .25s}
+.ze-op + .ze-op{margin-top:10px}
+.ze-op:hover{border-color:var(--dourado);background:#faf8f5}
+.ze-op svg{width:24px;height:24px;flex:none;color:var(--dourado)}
+.ze-op strong{display:block;font:700 15.5px/1.3 var(--sans)}
+.ze-op small{display:block;margin-top:2px;font-size:14px;color:var(--grafite)}
+.ze-fecha{display:block;margin:16px auto 0;padding:8px 12px;border:0;background:none;font:700 13px/1 var(--sans);letter-spacing:.06em;color:var(--grafite);cursor:pointer}
+.ze-fecha:hover{color:var(--preto)}
